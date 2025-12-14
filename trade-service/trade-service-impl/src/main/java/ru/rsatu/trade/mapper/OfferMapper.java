@@ -6,6 +6,7 @@ import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import ru.rsatu.model.kafka.OfferNotificationRecord;
 import ru.rsatu.trade.config.MapstructConfig;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferCreateRequestDto;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferResponseDto;
@@ -63,5 +64,11 @@ public abstract class OfferMapper {
 
     @IterableMapping(qualifiedByName = "mapToGoodOfferResponse")
     public abstract List<SupplierOfferResponseDto> mapToGoodOfferResponse(List<SupplierOffer> supplierOfferList);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "offerId", source = "id")
+    @Mapping(target = "price", source = "price")
+    @Mapping(target = "goodId", source = "good.goodId")
+    public abstract OfferNotificationRecord mapToOfferNotificationRecord(SupplierOffer supplierOffer);
 
 }

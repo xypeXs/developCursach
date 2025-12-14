@@ -14,12 +14,13 @@ public enum DeliveryStatusEnum {
     ACCEPTED_SUPPLIER("ACCEPTED_SUPPLIER", "Принята поставщиком"),
     REJECTED_SUPPLIER("REJECTED_SUPPLIER", "Отклонена поставщиком"),
     ON_WAY("ON_WAY", "В пути"),
-    DELIVERED("DELIVERED", "Доставлено")
+    DELIVERED("DELIVERED", "Доставлено"),
+    CANCELLED("CANCELLED", "Отменена")
 
     ;
 
-    private String code;
-    private String name;
+    private final String code;
+    private final String name;
 
     public static boolean equals(DeliveryStatusEnum statusEnum, DeliveryStatus deliveryStatus) {
         if (deliveryStatus == null || statusEnum == null)

@@ -3,11 +3,13 @@ package ru.rsatu.trade.service.controller;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import ru.rsatu.saga.data.SagaEvent;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferCreateRequestDto;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferResponseDto;
 import ru.rsatu.trade.entity.SupplierOffer;
 import ru.rsatu.trade.mapper.OfferMapper;
 import ru.rsatu.trade.service.OfferService;
+import ru.rsatu.trade.service.saga.OfferSagaTransaction;
 
 import java.util.List;
 
@@ -20,10 +22,13 @@ public class OfferControllerService {
     @Inject
     OfferMapper offerMapper;
 
+    @Inject
+    OfferSagaTransaction offerSagaTransaction;
+
     @Transactional
     public SupplierOfferResponseDto createOffer(Long supplierId, Long goodId, SupplierOfferCreateRequestDto requestDto) {
         SupplierOffer supplierOffer = offerMapper.mapToSupplierOffer(supplierId, goodId, requestDto);
-        offerService.createSupplierGoodOffer(supplierOffer);
+        offerSagaTransaction.processIncomingEventCommit(SagaEvent.from(supplierOffer));
         return offerMapper.mapToOfferFullResponse(supplierOffer);
     }
 

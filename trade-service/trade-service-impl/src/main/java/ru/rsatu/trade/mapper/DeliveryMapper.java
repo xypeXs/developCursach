@@ -73,4 +73,8 @@ public abstract class DeliveryMapper {
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "status", source = "status")
     public abstract void updateDeliveryBySupplierResponse(Delivery src, @MappingTarget Delivery upd);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "status", expression = "java(referenceService.getDeliveryStatus(deliveryStatus.getCode()))")
+    public abstract Delivery mapToDeliveryStatus(DeliveryStatusEnum deliveryStatus);
 }

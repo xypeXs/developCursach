@@ -1,0 +1,29 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet id="data-table-SAGA_STATE" author="gananyev">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="saga_state"/>
+                <sqlCheck expectedResult="0">select count(1) from saga_state</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="saga_state">
+            <column name="id" value="1"/>
+            <column name="sys_name" value="pending"/>
+            <column name="name" value="В обработке"/>
+        </insert>
+        <insert tableName="saga_state">
+            <column name="id" value="2"/>
+            <column name="sys_name" value="commited"/>
+            <column name="name" value="Обработана"/>
+        </insert>
+        <insert tableName="saga_state">
+            <column name="id" value="3"/>
+            <column name="sys_name" value="rollback"/>
+            <column name="name" value="Откачена"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
