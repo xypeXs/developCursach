@@ -1,0 +1,41 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet id="create-table-SAGA_OPERATION" author="gananyev">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="saga_operation"/>
+            </not>
+        </preConditions>
+        <createTable tableName="saga_operation">
+            <column name="id" type="numeric(19)" remarks="Идентификатор операции саги (первичный ключ)">
+                <constraints primaryKey="true"
+                             primaryKeyName="pk_saga_operation_id"/>
+            </column>
+            <column name="state_id" type="numeric(19)" remarks="Состояние операции саги (внешний ключ)">
+                <constraints foreignKeyName="fk_saga_operation_state_id_rel_saga_state_id"
+                             references="saga_state"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="external_id" type="varchar2(100)" remarks="Внешний идентификатор операции"/>
+            <column name="service_id" type="numeric(19)" remarks="Сервис операции саги (внешний ключ)">
+                <constraints foreignKeyName="fk_saga_operation_service_id_rel_saga_service_id"
+                             references="saga_service"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="parent_id" type="numeric(19)" remarks="Родительская операция саги (внешний ключ)">
+                <constraints foreignKeyName="fk_saga_operation_parent_id_rel_saga_operation_id"
+                             references="saga_operation"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="transaction_id" type="numeric(19)" remarks="Транзакция операции саги (внешний ключ)">
+                <constraints foreignKeyName="fk_saga_operation_transaction_id_rel_saga_transaction_id"
+                             references="saga_transaction"
+                             referencedColumnNames="id"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

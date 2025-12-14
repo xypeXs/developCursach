@@ -1,0 +1,24 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet id="data-table-SAGA_SERVICE" author="gananyev">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="saga_service"/>
+                <sqlCheck expectedResult="0">select count(1) from saga_service</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="saga_service">
+            <column name="id" value="1"/>
+            <column name="sys_name" value="supplier-service"/>
+            <column name="name" value="Сервис поставщика"/>
+        </insert>
+        <insert tableName="saga_service">
+            <column name="id" value="2"/>
+            <column name="sys_name" value="trade-service"/>
+            <column name="name" value="Сервис продаж"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

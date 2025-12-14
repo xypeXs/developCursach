@@ -1,0 +1,22 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet id="create-table-SAGA_STATE" author="gananyev">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="saga_state"/>
+            </not>
+        </preConditions>
+        <createTable tableName="saga_state">
+            <column name="id" type="numeric(19)" remarks="Идентификатор состояния саги (первичный ключ)">
+                <constraints primaryKey="true"
+                             primaryKeyName="pk_saga_state_id"/>
+            </column>
+            <column name="sys_name" type="varchar2(100)" remarks="Системное наименование состояние саги"/>
+            <column name="name" type="varchar2(100)" remarks="Наименование состояния саги"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
