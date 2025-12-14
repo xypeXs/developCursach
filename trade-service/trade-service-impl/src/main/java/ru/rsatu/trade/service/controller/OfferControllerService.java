@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import ru.rsatu.saga.data.SagaEvent;
+import ru.rsatu.saga.exception.SagaTransactionException;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferCreateRequestDto;
 import ru.rsatu.trade.data.dto.offer.SupplierOfferResponseDto;
 import ru.rsatu.trade.entity.SupplierOffer;
@@ -25,10 +26,15 @@ public class OfferControllerService {
     @Inject
     OfferSagaTransaction offerSagaTransaction;
 
-    @Transactional
     public SupplierOfferResponseDto createOffer(Long supplierId, Long goodId, SupplierOfferCreateRequestDto requestDto) {
         SupplierOffer supplierOffer = offerMapper.mapToSupplierOffer(supplierId, goodId, requestDto);
-        offerSagaTransaction.processIncomingEventCommit(SagaEvent.from(supplierOffer));
+        try {
+            offerSagaTransaction.processIncomingEventCommit(SagaEvent.from(supplierOffer));
+        } catch (SagaTransactionException e) {
+            if (e.getCause() != null) {
+                throw (RuntimeException) e.getCause();
+            }
+        }
         return offerMapper.mapToOfferFullResponse(supplierOffer);
     }
 

@@ -1,14 +1,10 @@
 package ru.rsatu.trade.service.saga;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.common.serialization.Deserializer;
-import org.apache.kafka.common.serialization.Serializer;
 import org.eclipse.microprofile.reactive.messaging.Acknowledgment;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
@@ -25,12 +21,9 @@ import ru.rsatu.trade.entity.SupplierOffer;
 import ru.rsatu.trade.mapper.OfferMapper;
 import ru.rsatu.trade.service.OfferService;
 
-import java.io.IOException;
-import java.util.Map;
-
 @Slf4j
 @ApplicationScoped
-public class OfferSagaTransaction extends SagaController<SupplierOffer, OfferNotificationRecord> implements Serializer<SagaEvent<OfferNotificationRecord>>, Deserializer<SagaEvent<OfferNotificationRecord>> {
+public class OfferSagaTransaction extends SagaController<SupplierOffer, OfferNotificationRecord> {
 
     @Inject
     OfferService offerService;
@@ -66,7 +59,9 @@ public class OfferSagaTransaction extends SagaController<SupplierOffer, OfferNot
 
     @Override
     public void processRollBack(String externalId) {
-        offerService.deleteSupplierGoodOffer(Long.parseLong(externalId));
+        if (externalId != null) {
+            offerService.deleteSupplierGoodOffer(Long.parseLong(externalId));
+        }
     }
 
     @Override
@@ -82,33 +77,5 @@ public class OfferSagaTransaction extends SagaController<SupplierOffer, OfferNot
     @Override
     protected String getServiceSysName() {
         return Constants.SERVICE_NAME;
-    }
-
-    @Override
-    public void configure(Map<String, ?> configs, boolean isKey) {
-        Serializer.super.configure(configs, isKey);
-    }
-
-    @Override
-    public byte[] serialize(String s, SagaEvent<OfferNotificationRecord> offerNotificationRecordSagaEvent) {
-        try {
-            return objectMapper.writeValueAsBytes(offerNotificationRecordSagaEvent);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public SagaEvent<OfferNotificationRecord> deserialize(String s, byte[] bytes) {
-        try {
-            return objectMapper.readValue(bytes, new TypeReference<SagaEvent<OfferNotificationRecord>>() {});
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public void close() {
-        Serializer.super.close();
     }
 }

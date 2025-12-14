@@ -29,6 +29,7 @@ public class SagaOperationManager {
     @Inject
     SagaStateRepository sagaStateRepository;
 
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
     public SagaOperation createOperation(Long transactionId, Long previousOperationId, String serviceSysName) {
         SagaTransaction sagaTransaction = getOrCreateTransaction(transactionId);
         return createOperation(sagaTransaction, serviceSysName, previousOperationId);
@@ -37,10 +38,10 @@ public class SagaOperationManager {
     protected SagaTransaction getOrCreateTransaction(Long transactionId) {
         return Optional.ofNullable(transactionId)
                 .map(sagaTransactionManager::getTransaction)
-                .orElse(sagaTransactionManager.createTransaction());
+                .orElseGet(() -> sagaTransactionManager.createTransaction());
     }
 
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(Transactional.TxType.REQUIRED)
     public SagaOperation createOperation(SagaTransaction sagaTransaction, String serviceSysName, Long previousOperationId) {
         SagaService sagaService = sagaServiceRepository.findBySysName(serviceSysName);
         SagaState sagaState = sagaStateRepository.findBySysName(SagaStateEnum.PENDING);
@@ -50,13 +51,9 @@ public class SagaOperationManager {
         sagaOperation.setState(sagaState);
         sagaOperation.setService(sagaService);
         sagaOperation.setPreviousOperationId(previousOperationId);
-        return sagaOperation;
-    }
 
-    @Transactional
-    public SagaOperation getOperation(String operationExternalId, String serviceSysName) {
-        SagaService sagaService = sagaServiceRepository.findBySysName(serviceSysName);
-        return sagaOperationRepository.findByExternalIdAndServiceId(operationExternalId, sagaService.id);
+        sagaOperationRepository.persist(sagaOperation);
+        return sagaOperation;
     }
 
     @Transactional
@@ -67,12 +64,23 @@ public class SagaOperationManager {
                 .orElse(null);
     }
 
-    @Transactional
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
     public SagaOperation setState(SagaOperation sagaOperation, SagaStateEnum sagaStateEnum) {
         sagaOperation = sagaOperationRepository.findById(sagaOperation.getId());
         SagaState sagaState = sagaStateRepository.findBySysName(sagaStateEnum);
         sagaOperation.setState(sagaState);
         sagaOperationRepository.persist(sagaOperation);
+        return sagaOperation;
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public SagaOperation setExternalId(SagaOperation sagaOperation, String externalId) {
+        sagaOperation = sagaOperationRepository.findById(sagaOperation.getId());
+
+        sagaOperation.setExternalId(externalId);
+
+        sagaOperationRepository.persist(sagaOperation);
+
         return sagaOperation;
     }
 }

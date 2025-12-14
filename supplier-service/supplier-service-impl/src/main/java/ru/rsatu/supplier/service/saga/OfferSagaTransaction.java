@@ -27,7 +27,7 @@ import java.util.Map;
 
 @Slf4j
 @ApplicationScoped
-public class OfferSagaTransaction extends SagaController<OfferNotificationRecord, Object> implements Serializer<SagaEvent<Object>>, Deserializer<SagaEvent<OfferNotificationRecord>> {
+public class OfferSagaTransaction extends SagaController<OfferNotificationRecord, Object> {
 
     @Inject
     @Channel(KafkaConstant.Topic.OFFER_NOTIFICATION_ROLLBACK)
@@ -41,8 +41,12 @@ public class OfferSagaTransaction extends SagaController<OfferNotificationRecord
     @Acknowledgment(Acknowledgment.Strategy.POST_PROCESSING)
     public void processIncomingEventCommit(SagaEvent<OfferNotificationRecord> incomingEvent) {
         log.info("Processing offer notification. Start, event = {}", incomingEvent);
-        super.processIncomingEventCommit(incomingEvent);
-        log.info("Processing offer notification. Finish, event = {}", incomingEvent);
+        try {
+            super.processIncomingEventCommit(incomingEvent);
+            log.info("Processing offer notification. Finish, event = {}", incomingEvent);
+        } catch (SagaTransactionException e) {
+            //ignore
+        }
     }
 
     @Override
@@ -72,33 +76,5 @@ public class OfferSagaTransaction extends SagaController<OfferNotificationRecord
     @Override
     protected String getServiceSysName() {
         return Constants.SERVICE_NAME;
-    }
-
-    @Override
-    public void configure(Map<String, ?> configs, boolean isKey) {
-        Serializer.super.configure(configs, isKey);
-    }
-
-    @Override
-    public byte[] serialize(String s, SagaEvent<Object> objectSagaEvent) {
-        try {
-            return objectMapper.writeValueAsBytes(objectSagaEvent);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public SagaEvent<OfferNotificationRecord> deserialize(String s, byte[] bytes) {
-        try {
-            return objectMapper.readValue(bytes, new TypeReference<SagaEvent<OfferNotificationRecord>>() {});
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public void close() {
-        Serializer.super.close();
     }
 }

@@ -18,7 +18,7 @@ public class SagaTransactionManager {
     @Inject
     SagaStateRepository sagaStateRepository;
 
-    @Transactional
+    @Transactional(Transactional.TxType.REQUIRED)
     public SagaTransaction getTransaction(Long id) {
         if (id == null) {
             return null;
@@ -26,7 +26,7 @@ public class SagaTransactionManager {
         return sagaTransactionRepository.findById(id);
     }
 
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(Transactional.TxType.REQUIRED)
     public SagaTransaction createTransaction() {
         SagaState sagaState = sagaStateRepository.findBySysName(SagaStateEnum.PENDING);
 
@@ -38,7 +38,7 @@ public class SagaTransactionManager {
         return sagaTransaction;
     }
 
-    @Transactional
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
     public SagaTransaction setState(SagaTransaction sagaTransaction, SagaStateEnum sagaStateEnum) {
         sagaTransaction = sagaTransactionRepository.findById(sagaTransaction.getId());
         SagaState sagaState = sagaStateRepository.findBySysName(sagaStateEnum);
