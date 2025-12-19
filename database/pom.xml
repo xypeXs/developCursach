@@ -15,6 +15,7 @@
     <modules>
         <module>databaseSupplier</module>
         <module>databaseTrade</module>
+        <module>databaseSaga</module>
     </modules>
 
     <properties>

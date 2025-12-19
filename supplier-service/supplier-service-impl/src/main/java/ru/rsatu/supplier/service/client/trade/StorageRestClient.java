@@ -1,5 +1,6 @@
 package ru.rsatu.supplier.service.client.trade;
 
+import io.quarkus.oidc.token.propagation.AccessToken;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -11,6 +12,7 @@ import ru.rsatu.trade.data.dto.storage.StorageResponseDto;
 
 @Path("/storage")
 @RegisterRestClient(configKey = RestClientProperty.Key.TRADE_SERVICE_API_KEY)
+@AccessToken
 public interface StorageRestClient {
 
     @GET
