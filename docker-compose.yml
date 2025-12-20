@@ -93,6 +93,11 @@ services:
       - kafka_controller_2
       - kafka_controller_3
     restart: on-failure
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
     networks:
       - trade_network
 
@@ -114,6 +119,11 @@ services:
       - kafka_controller_2
       - kafka_controller_3
     restart: on-failure
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
     networks:
       - trade_network
 
@@ -135,6 +145,11 @@ services:
       - kafka_controller_2
       - kafka_controller_3
     restart: on-failure
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
     networks:
       - trade_network
   kafka-ui:
