@@ -22,6 +22,10 @@ public class DeliveryResponseConsumer {
     @Blocking
     @Incoming(KafkaConstant.Topic.DELIVERY_RESPONSE)
     public void receiveDeliveryResponse(DeliveryResponseRecord responseRecord) {
+        if (responseRecord == null) {
+            return;
+        }
+
         Delivery delivery = deliveryMapper.mapToEntity(responseRecord);
         deliveryService.processDeliveryResponse(delivery);
     }
