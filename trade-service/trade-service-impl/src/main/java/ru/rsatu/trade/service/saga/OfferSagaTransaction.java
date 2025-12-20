@@ -38,10 +38,15 @@ public class OfferSagaTransaction extends SagaController<SupplierOffer, OfferNot
     @Channel(KafkaConstant.Topic.OFFER_NOTIFICATION)
     Emitter<SagaEvent<OfferNotificationRecord>> offerNotificationEmitter;
 
+    @Override
     @Blocking
     @Incoming(KafkaConstant.Topic.OFFER_NOTIFICATION_ROLLBACK)
     @Acknowledgment(Acknowledgment.Strategy.POST_PROCESSING)
     public void processIncomingEventRollback(SagaEvent<OfferNotificationRecord> incomingEvent) {
+        if (incomingEvent == null) {
+            return;
+        }
+
         log.info("Processing offer notification rollback. Start, event = {}", incomingEvent);
         super.processIncomingEventRollback(incomingEvent);
         log.info("Processing offer notification rollback. Finish, event = {}", incomingEvent);
