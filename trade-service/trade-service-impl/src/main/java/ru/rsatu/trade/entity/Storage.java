@@ -39,6 +39,6 @@ public class Storage extends BaseHistoryEntity {
     @Column(name = "weight_capacity")
     private BigDecimal weightCapacity;
 
-    @OneToMany(mappedBy = "storageGoodId.storage", fetch = FetchType.LAZY, cascade = {})
+    @OneToMany(mappedBy = "storageGoodId.storage", fetch = FetchType.EAGER, cascade = {})
     private List<StorageGood> storageGoodList;
 }

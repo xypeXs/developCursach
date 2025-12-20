@@ -2,6 +2,7 @@ package ru.rsatu.trade.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import ru.rsatu.trade.entity.Delivery;
 import ru.rsatu.trade.entity.Good;
@@ -38,23 +39,30 @@ public class StorageService {
 
     @Transactional(Transactional.TxType.REQUIRED)
     public Storage getStorage(Long id) {
-        return storageRepository.findById(id);
+        return getStorageOrElseThrow(id);
     }
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
-    public void updateStorage(Long id, Storage srcStorage) {
-        // TODO validate weight and volume values
-        Storage updStorage = storageRepository.findById(id);
+    public Storage updateStorage(Long id, Storage srcStorage) {
+        Storage updStorage = getStorageOrElseThrow(id);
+
         storageMapper.updateStorage(srcStorage, updStorage);
         storageRepository.persist(updStorage);
+
+        return updStorage;
     }
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public void deleteStorage(Long id) {
-        // TODO validate orphan goods
-        Storage storage = storageRepository.findById(id);
+        Storage storage = getStorageOrElseThrow(id);
         storage.setIsActive(false);
         storageRepository.persist(storage);
+    }
+
+    protected Storage getStorageOrElseThrow(Long id) {
+        return Optional.ofNullable(id)
+                .map(entityId -> storageRepository.findById(entityId))
+                .orElseThrow(() -> new EntityNotFoundException("Отсутствует информация о складе по указанному id"));
     }
 
     @Transactional(Transactional.TxType.REQUIRED)
