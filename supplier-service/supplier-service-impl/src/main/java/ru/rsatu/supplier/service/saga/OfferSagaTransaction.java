@@ -36,10 +36,15 @@ public class OfferSagaTransaction extends SagaController<OfferNotificationRecord
     @Inject
     ObjectMapper objectMapper;
 
+    @Override
     @Blocking
     @Incoming(KafkaConstant.Topic.OFFER_NOTIFICATION)
     @Acknowledgment(Acknowledgment.Strategy.POST_PROCESSING)
     public void processIncomingEventCommit(SagaEvent<OfferNotificationRecord> incomingEvent) {
+        if (incomingEvent == null) {
+            return;
+        }
+
         log.info("Processing offer notification. Start, event = {}", incomingEvent);
         try {
             super.processIncomingEventCommit(incomingEvent);
