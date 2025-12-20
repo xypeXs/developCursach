@@ -237,6 +237,12 @@ services:
     restart: on-failure
     networks:
       - trade_network
+  web-app:
+    build:
+      context: web-app
+      dockerfile: docker/Dockerfile
+    ports:
+      - "80:80"
 networks:
   trade_network:
     name: trade_network
