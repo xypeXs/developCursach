@@ -21,12 +21,12 @@ import java.io.Serializable;
 public class StorageGoodPK implements Serializable {
 
     @EqualsAndHashCode.Include
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {})
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {})
     @JoinColumn(name = "STORAGE_ID")
     private Storage storage;
 
     @EqualsAndHashCode.Include
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {})
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {})
     @JoinColumn(name = "GOOD_ID")
     private Good good;
 }
