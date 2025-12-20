@@ -29,7 +29,7 @@ public class OfferControllerService {
     public SupplierOfferResponseDto createOffer(Long supplierId, Long goodId, SupplierOfferCreateRequestDto requestDto) {
         SupplierOffer supplierOffer = offerMapper.mapToSupplierOffer(supplierId, goodId, requestDto);
         try {
-            offerSagaTransaction.processIncomingEventCommit(SagaEvent.from(supplierOffer));
+            offerSagaTransaction.processInitialSagaEvent(SagaEvent.from(supplierOffer));
         } catch (SagaTransactionException e) {
             if (e.getCause() != null) {
                 throw (RuntimeException) e.getCause();
